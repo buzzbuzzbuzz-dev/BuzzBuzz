@@ -1,0 +1,36 @@
+name: Build release
+
+# Runs when you publish a release / push a tag like v1.0.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build exe
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          pyinstaller --onefile --noconsole --noupx --clean --name BuzzBuzz BuzzBuzz.py
+
+      - name: Hash
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist\BuzzBuzz.exe -Algorithm SHA256).Hash
+          Set-Content hash.txt "SHA-256 of BuzzBuzz.exe: $h"
+
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/BuzzBuzz.exe
+          body_path: hash.txt
