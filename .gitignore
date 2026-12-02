@@ -1,0 +1,8 @@
+.buildenv/
+build/
+dist/
+__pycache__/
+*.spec
+*.tmp
+buzzbuzz_config.json
+lilfalls_config.json
