@@ -21,16 +21,20 @@ jobs:
       - name: Build exe
         run: |
           python -m pip install --upgrade pip pyinstaller
-          pyinstaller --onefile --noconsole --noupx --clean --name BuzzBuzz BuzzBuzz.py
+          pyinstaller --onefile --noconsole --noupx --clean --icon BuzzBuzz.ico --name BuzzBuzz BuzzBuzz.py
 
-      - name: Hash
+      - name: Write release notes
         shell: pwsh
         run: |
           $h = (Get-FileHash dist\BuzzBuzz.exe -Algorithm SHA256).Hash
-          Set-Content hash.txt "SHA-256 of BuzzBuzz.exe: $h"
+          $notes = ""
+          if (Test-Path RELEASE_NOTES.md) { $notes = Get-Content RELEASE_NOTES.md -Raw }
+          Set-Content body.md ($notes + "`n`nSHA-256 of BuzzBuzz.exe: " + $h)
 
       - name: Attach to release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/BuzzBuzz.exe
-          body_path: hash.txt
+          body_path: body.md
+          # a tag with a dash, like v2.0.0-rc1, is published as a pre-release
+          prerelease: ${{ contains(github.ref_name, '-') }}
